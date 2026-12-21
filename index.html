@@ -123,6 +123,7 @@ tbody tr{cursor:pointer}
    <thead><tr><th>Sản phẩm</th><th>Giá vốn</th><th>TikTok đang bán</th><th>Lời TikTok</th><th>TikTok đề xuất</th><th>Shopee đang bán</th><th>Lời Shopee</th><th>Shopee đề xuất</th><th></th></tr></thead>
    <tbody id="tb"></tbody>
   </table></div>
+  <div class="row" style="margin-top:10px"><button id="more" type="button" class="ghost" hidden>Xem thêm</button></div>
   <p class="note">Đã nạp sẵn toàn bộ sản phẩm của shop. Shopee đang bán = giá sau khuyến mãi đã trừ voucher shop rẻ nhất, lấy ngày 19/12/2026. TikTok đang bán = giá thực thu trung bình tháng 11/2026 (để trống nếu tháng 11 chưa bán trên TikTok). Lời ở giá đang bán tính theo thông số phí của từng sàn. Bấm vào một dòng để mở và sửa.</p>
 </div></section>
 
@@ -198,8 +199,9 @@ function drawRes(){
  $('bar').innerHTML=parts.map(x=>`<span title="${x[0]}" style="width:${Math.max(0,x[1]/g*100)}%;background:${x[2]}"></span>`).join('');
  $('leg').innerHTML=parts.map(x=>`<div><i style="background:${x[2]}"></i><span>${x[0]}</span><b>${fmt(x[1])} đ · ${pct(x[1]/g)}</b></div>`).join('');
 }
+let more=false;
 function drawList(){
- const q=($('q').value||'').toLowerCase().trim();$('tb').innerHTML=st.list.map((it,i)=>{if(q&&!((it.name||'')+' '+(it.sku||'')).toLowerCase().includes(q))return '';const t=calc(it,'tt'),c=calc(it,'sp'),ng=v=>v<0?'neg':'',pv=(x,v)=>isNaN(x.price)?'':v;return `<tr data-i="${i}" class="${i===st.sel?'sel':''}"><td>${esc(it.name||'(chưa đặt tên)')}${it.sku?`<br><small style="color:var(--mut)">${esc(it.sku)}</small>`:''}</td><td>${fmt(t.cost)}</td><td>${pv(t,fmt(t.price))}</td><td class="${ng(t.loiP)}">${pv(t,fmt(t.loiP))}</td><td><b>${fmt(t.gia)}</b></td><td>${pv(c,fmt(c.price))}</td><td class="${ng(c.loiP)}">${pv(c,fmt(c.loiP))}</td><td><b>${fmt(c.gia)}</b></td><td><button class="x" data-del="${i}" aria-label="Xóa ${esc(it.name)}">×</button></td></tr>`}).join('');
+ const q=($('q').value||'').toLowerCase().trim();let shown=0,match=0;$('tb').innerHTML=st.list.map((it,i)=>{if(q&&!((it.name||'')+' '+(it.sku||'')).toLowerCase().includes(q))return '';match++;if(!q&&!more&&shown>=10&&i!==st.sel)return '';shown++;const t=calc(it,'tt'),c=calc(it,'sp'),ng=v=>v<0?'neg':'',pv=(x,v)=>isNaN(x.price)?'':v;return `<tr data-i="${i}" class="${i===st.sel?'sel':''}"><td>${esc(it.name||'(chưa đặt tên)')}${it.sku?`<br><small style="color:var(--mut)">${esc(it.sku)}</small>`:''}</td><td>${fmt(t.cost)}</td><td>${pv(t,fmt(t.price))}</td><td class="${ng(t.loiP)}">${pv(t,fmt(t.loiP))}</td><td><b>${fmt(t.gia)}</b></td><td>${pv(c,fmt(c.price))}</td><td class="${ng(c.loiP)}">${pv(c,fmt(c.loiP))}</td><td><b>${fmt(c.gia)}</b></td><td><button class="x" data-del="${i}" aria-label="Xóa ${esc(it.name)}">×</button></td></tr>`}).join('');const mb=$('more');if(q){mb.hidden=true}else{mb.hidden=match<=10;mb.textContent=more?'Thu gọn':'Xem thêm '+(match-shown)+' sản phẩm'}
 }
 const fk=k=>OV.includes(k)?k+'_'+st.plat:k;
 function fillForm(){for(const k of['name','sku','cost','qc','ln','aff','price']){const el=$(k);el.value=el.dataset.k?shown(st.cur[fk(k)],el.dataset.k):(st.cur[k]??'')}}
@@ -210,6 +212,7 @@ let toastT;function toast(s){$('toast').textContent=s;clearTimeout(toastT);toast
 
 addEventListener('input',tidy,true);
 $('q').addEventListener('input',drawList);
+$('more').addEventListener('click',()=>{more=!more;drawList();if(!more)$('list').scrollIntoView({block:'start'})});
 $('reload').addEventListener('click',()=>{const own=st.list.filter(x=>!x.sku&&!x.shop);st.list=[...SHOP.map(x=>({...x})),...own];st.sel=0;st.cur={...st.list[0]};fillForm();all();toast('Đã nạp lại '+SHOP.length+' sản phẩm của shop')});
 $('f').addEventListener('input',e=>{st.cur[fk(e.target.id)]=e.target.value;all()});
 $('f').addEventListener('submit',e=>e.preventDefault());
