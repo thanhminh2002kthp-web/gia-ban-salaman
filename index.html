@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tính giá bán TikTok & Shopee</title>
+<meta name="claude:search" content="Công cụ tính giá bán trên TikTok Shop và Shopee, có sẵn danh sách sản phẩm với giá vốn và giá đang bán, chuyển qua lại giữa hai sàn, mỗi sàn có bộ phí riêng. Nhập giá vốn, tool trừ phí sàn, affiliate, bảo hành, quảng cáo, vận hành và lợi nhuận muốn để ra giá bán đề xuất, giá hòa vốn và lời mỗi đơn. Giao diện theo màu thương hiệu: đen, hồng và xanh ngọc cho TikTok, cam cho Shopee. Còn gọi là máy tính định giá, pricing calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&subset=vietnamese&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0f);--ink:light-dark(#0b0b0d,#eeeef0);--mut:light-dark(#5a5a66,#a0a0ab);--pale:light-dark(#f4f4f6,#17171a);--line:light-dark(#e2e2e7,#2c2c31);--co:#000;--ac:#fe2c55;--ac2:#25f4ee;--bar1:#1fc6cf;--hi:#25f4ee;--red:light-dark(#c2121b,#ff6b6b);--grn:light-dark(#0a7d3e,#4cd68a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro","Segoe UI",Arial,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Be Vietnam Pro","Segoe UI",Arial,sans-serif}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--co);color:#fff}
+h1 .dot{color:var(--ac)}
+.tabs{background:var(--co);padding-block:0;border-bottom:4px solid;border-image:linear-gradient(90deg,var(--ac2) 0 50%,var(--ac) 50% 100%) 1}
+.tabs .wrap{display:flex;gap:4px}
+.tabs button{background:transparent;border:0;border-radius:8px 8px 0 0;color:#fff;opacity:.85;padding:10px 22px;font-size:16px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+body.sp{--co:#ff6633;--ac:#f8582a;--ac2:#ff6633;--bar1:#ff6633;--hi:#ffe3da;--pale:light-dark(#fff4f0,#21150f);--line:light-dark(#f7d5ca,#3b241b)}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;font-weight:600}
+header p{margin:6px 0 0;opacity:.9;max-width:60ch}
+h2{font-size:22px;margin:0 0 12px;font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--pale);border-radius:10px;padding:18px}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+input{font:16px "Be Vietnam Pro","Segoe UI",Arial,sans-serif;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid #ffb400;outline-offset:1px}
+button{font:600 15px "Be Vietnam Pro","Segoe UI",Arial,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--ac);background:var(--ac);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ac)}
+button.x{background:transparent;border:0;color:var(--mut);min-width:44px;padding:0;font-size:20px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.calc .wide{grid-column:1/-1}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.res div{background:var(--bg);border-radius:8px;padding:12px 14px;border:1px solid var(--line)}
+.res small{display:block;color:var(--mut);font-size:13px}
+.res .num{font-variant-numeric:tabular-nums;font-size:28px;font-weight:600;line-height:1.15}
+.res .big{background:var(--co);border-color:var(--ac);color:#fff}
+.res .big small{color:var(--hi)!important}
+.res .big small{color:#dfe6ff}
+.neg{color:var(--red)}.pos{color:var(--grn)}
+.bar{display:flex;height:40px;border-radius:6px;overflow:hidden;margin:14px 0 8px}
+.bar span{display:block;height:100%}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 24px;font-size:14px}
+.leg div{display:flex;align-items:center;gap:6px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.leg b{margin-left:auto;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.leg i{flex:none}
+.par{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:6px 10px;align-items:center;font-size:14px}
+.par h3{grid-column:1/-1;font:600 14px "Be Vietnam Pro","Segoe UI",Arial,sans-serif;margin:12px 0 0;color:var(--ac)}
+.par input{min-height:40px;text-align:right}
+.tot{grid-column:1/-1;display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;margin-top:6px;font-weight:600}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{font-variant-numeric:tabular-nums;padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:500;text-align:right;white-space:normal;min-width:84px;vertical-align:bottom}
+td:first-child{min-width:190px}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+tr.sel td{background:var(--pale)}
+tbody tr{cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.toast{font-size:14px;color:var(--grn)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <div><h1>Tính giá bán TikTok &amp; Shopee</h1>
+ <p>Nhập giá vốn sản phẩm mới, chọn sàn, tool trừ hết phí sàn, affiliate, bảo hành, quảng cáo và vận hành để ra giá bán đề xuất.</p></div>
+</div></header>
+<nav class="tabs band" role="tablist" aria-label="Chọn sàn"><div class="wrap"><button role="tab" id="tab_tt" data-plat="tt">TikTok Shop</button><button role="tab" id="tab_sp" data-plat="sp">Shopee</button></div></nav>
+
+<main class="band"><div class="wrap grid">
+ <section>
+  <div class="panel">
+   <h2 id="h_cur">Sản phẩm đang tính</h2>
+   <form id="f" class="calc">
+    <div class="wide"><label for="name">Tên sản phẩm</label><input id="name" autocomplete="off"></div>
+    <div><label for="sku">SKU</label><input id="sku" autocomplete="off"></div>
+    <div><label for="cost">Giá vốn (đ)</label><input id="cost" inputmode="numeric" data-k="đ" placeholder="vd 252.517"></div>
+    <div><label for="qc">Quảng cáo (%)</label><input id="qc" inputmode="decimal" data-k="%" placeholder="mặc định"></div>
+    <div><label for="ln">Lợi nhuận muốn (%)</label><input id="ln" inputmode="decimal" data-k="%" placeholder="mặc định"></div>
+    <div><label for="aff">Affiliate (%)</label><input id="aff" inputmode="decimal" data-k="%" placeholder="mặc định"></div>
+    <div><label for="price" id="l_price">Giá đang bán (đ)</label><input id="price" inputmode="numeric" data-k="đ" placeholder="gõ giá để xem lời"></div>
+   </form>
+   <div class="res" id="res"></div>
+   <h2 style="margin-top:22px">Giá đề xuất được chia thế nào</h2>
+   <div class="bar" id="bar"></div>
+   <div class="leg" id="leg"></div>
+  </div>
+
+ </section>
+
+ <aside class="panel">
+  <h2 id="h_par">Thông số phí</h2>
+  <div class="par" id="par"></div>
+  <div class="row" style="margin-top:14px"><button id="reset" type="button" class="ghost">Về mặc định</button></div>
+  <p class="note" id="n_tt">Mặc định lấy từ file đối soát TikTok tháng 11/2026 của shop (tiền hàng ròng 138,9 triệu). Mọi % tính trên giá khách trả sau giảm giá của shop. Biểu phí công khai từ 09/05/2026: hoa hồng ngành điện tử 2–12% tùy ngành hàng, phí giao dịch 6%, SFR 1.620đ/đơn, Voucher Xtra 4% (tối đa 50.000đ) hoặc Xtra Plus 5,5% (tối đa 80.000đ).</p>
+  <p class="note" id="n_sp" hidden>Mặc định giống tool set giá Shopee trên Google Sheet (tab Tham số): phí cố định 17,7%, xử lý giao dịch 6%, Voucher Xtra 5,5%, thuế 1,5%, phí hạ tầng 3.000 đ và PiShip 2.700 đ mỗi đơn, quảng cáo 20%. Tiếp thị liên kết Shopee tháng 11 khoảng 2,6%, để 0% nếu sản phẩm không chạy affiliate.</p>
+ </aside>
+</div></main>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Sản phẩm của shop</h2>
+  <div class="row">
+   <input id="q" type="search" placeholder="Tìm tên hoặc SKU" aria-label="Tìm sản phẩm" style="max-width:260px">
+   <button id="save" type="button">Lưu sản phẩm này</button>
+   <button id="new" type="button" class="ghost">Sản phẩm mới</button>
+   <button id="xlsx" type="button" hidden>Xuất file Excel</button>
+   <button id="copy" type="button" class="ghost">Copy bảng để dán vào Sheet</button>
+   <button id="reload" type="button" class="ghost">Nạp lại giá shop</button>
+   <span class="toast" id="toast" role="status"></span>
+  </div>
+  <div class="scroll"><table class="stack" id="list">
+   <thead><tr><th>Sản phẩm</th><th>Giá vốn</th><th>TikTok đang bán</th><th>Lời TikTok</th><th>TikTok đề xuất</th><th>Shopee đang bán</th><th>Lời Shopee</th><th>Shopee đề xuất</th><th></th></tr></thead>
+   <tbody id="tb"></tbody>
+  </table></div>
+  <p class="note">Đã nạp sẵn toàn bộ sản phẩm của shop. Shopee đang bán = giá sau khuyến mãi đã trừ voucher shop rẻ nhất, lấy ngày 19/12/2026. TikTok đang bán = giá thực thu trung bình tháng 11/2026 (để trống nếu tháng 11 chưa bán trên TikTok). Lời ở giá đang bán tính theo thông số phí của từng sàn. Bấm vào một dòng để mở và sửa.</p>
+</div></section>
+
+<script>
+{
+const DEFS={tt:{hh:15.7,gd:5.5,vx:5,gtgt:1,tncn:0.5,aff:4.5,xl:3000,sfr:3000,ship:750,bh:5,vhThang:60000000,don:6000,qc:15.4,ln:15,tron:1000},
+ sp:{hh:17.7,gd:6,vx:5.5,gtgt:1,tncn:0.5,aff:0,xl:3000,sfr:2700,ship:0,bh:5,vhThang:60000000,don:6000,qc:20,ln:15,tron:1000}};
+const NAME={tt:'TikTok',sp:'Shopee'};
+const LAB={tt:{h1:'Phí sàn TikTok (% trên giá bán)',hh:'Hoa hồng TikTok Shop',gd:'Phí giao dịch',vx:'Voucher Xtra',xl:'Phí xử lý đơn hàng',sfr:'Phí dịch vụ SFR',ship:'Ship shop chịu (bình quân)'},
+ sp:{h1:'Phí sàn Shopee (% trên giá bán)',hh:'Phí cố định / hoa hồng nền tảng',gd:'Phí xử lý giao dịch',vx:'Phí Voucher Xtra',xl:'Phí hạ tầng / xử lý đơn',sfr:'PiShip',ship:'Ship shop chịu (bình quân)'}};
+const PAR=pl=>[
+ [LAB[pl].h1],
+ ['hh',LAB[pl].hh,'%'],['gd',LAB[pl].gd,'%'],['vx',LAB[pl].vx,'%'],['gtgt','Thuế GTGT khấu trừ','%'],['tncn','Thuế TNCN khấu trừ','%'],
+ ['Phí mỗi đơn (đ)'],
+ ['xl',LAB[pl].xl,'đ'],['sfr',LAB[pl].sfr,'đ'],['ship',LAB[pl].ship,'đ'],
+ ['Chi phí shop & mặc định'],
+ ['bh','Bảo hành','%'],['vhThang','Vận hành / tháng','đ'],['don','Số đơn dự trù / tháng','đ'],['aff','Affiliate mặc định','%'],['qc','Quảng cáo mặc định','%'],['ln','Lợi nhuận muốn mặc định','%'],['tron','Làm tròn giá lên bội số','đ']
+];
+const VER=3;
+const SHOP=[{"sku":"SLM-PD35G-01","name":"Bộ sạc 35W GS Gold Edition · C to Lightning","cost":158360,"price_tt":489000,"price_sp":489000,"shop":1},{"sku":"","name":"Sạc dự phòng AirMag 10.000mAh Qi2.2 · Đen","cost":442377,"price_tt":1299000,"price_sp":1299000,"shop":1},{"sku":"SLM-CK20-01-T","name":"Bộ sạc ES GaN 20W/30W · Trắng · Lightning","cost":61343,"price_sp":260000,"price_tt":""},{"sku":"SLM-CK30-01-T","name":"Bộ sạc ES GaN 20W/30W · Trắng · Type C","cost":74268,"price_sp":260000,"price_tt":""},{"sku":"SLM-CK20-01-TM","name":"Bộ sạc ES GaN 20W/30W · Tím · Lightning","cost":61939,"price_sp":260000,"price_tt":""},{"sku":"SLM-CK20-01-X","name":"Bộ sạc ES GaN 20W/30W · Xanh · Lightning","cost":61057,"price_sp":260000,"price_tt":""},{"sku":"SLM-CK20-01-Đ","name":"Bộ sạc ES GaN 20W/30W · Đen · Lightning","cost":61858,"price_sp":260000,"price_tt":""},{"sku":"SLM-CT-65WGSC","name":"Bộ sạc GS Gold 65W","cost":291996,"price_sp":873000,"price_tt":""},{"sku":"CBSK-CL-C","name":"Combo SK 60W (củ + cáp) · Cam · Lightning","cost":136548,"price_sp":410000,"price_tt":294000},{"sku":"CBSK-CC-C","name":"Combo SK 60W (củ + cáp) · Cam · Type C","cost":131354,"price_sp":400000,"price_tt":302000},{"sku":"CBSK-CL-T","name":"Combo SK 60W (củ + cáp) · Trắng · Lightning","cost":133460,"price_sp":400000,"price_tt":378000},{"sku":"CBSK-CC-T","name":"Combo SK 60W (củ + cáp) · Trắng · Type C","cost":129677,"price_sp":400000,"price_tt":378000},{"sku":"CBSF-CL20-01-T","name":"Combo củ GaN + dây SF/SX · Trắng · 20W · dây dù · Lightning","cost":93840,"price_sp":308590,"price_tt":237600},{"sku":"CBSF-CC20-01-T","name":"Combo củ GaN + dây SF/SX · Trắng · 20W · dây dù · Type C","cost":92767,"price_sp":330000,"price_tt":""},{"sku":"CBSX-CL20-01-T","name":"Combo củ GaN + dây SF/SX · Trắng · 20W · dây silicon · Lightning","cost":93983,"price_sp":330000,"price_tt":288000},{"sku":"CBSX-CC20-01-T","name":"Combo củ GaN + dây SF/SX · Trắng · 20W · dây silicon · Type C","cost":99350,"price_sp":300709,"price_tt":""},{"sku":"CBSF-CL30-01-T","name":"Combo củ GaN + dây SF/SX · Trắng · 30W · dây dù · Lightning","cost":110956,"price_sp":330000,"price_tt":315000},{"sku":"CBSF-CC30-01-T","name":"Combo củ GaN + dây SF/SX · Trắng · 30W · dây dù · Type C","cost":109884,"price_sp":330000,"price_tt":315000},{"sku":"CBSX-CL30-01-T","name":"Combo củ GaN + dây SF/SX · Trắng · 30W · dây silicon · Lightning","cost":111100,"price_sp":340000,"price_tt":315000},{"sku":"CBSX-CC30-01-T","name":"Combo củ GaN + dây SF/SX · Trắng · 30W · dây silicon · Type C","cost":116467,"price_sp":330000,"price_tt":""},{"sku":"CBSF-CL20-01-TM","name":"Combo củ GaN + dây SF/SX · Tím · 20W · dây dù · Lightning","cost":98178,"price_sp":302820,"price_tt":""},{"sku":"CBSF-CC20-01-TM","name":"Combo củ GaN + dây SF/SX · Tím · 20W · dây dù · Type C","cost":97360,"price_sp":330000,"price_tt":""},{"sku":"CBSX-CC20-01-TM","name":"Combo củ GaN + dây SF/SX · Tím · 20W · dây silicon · Type C","cost":96284,"price_sp":296025,"price_tt":""},{"sku":"CBSF-CL20-01-X","name":"Combo củ GaN + dây SF/SX · Xanh · 20W · dây dù · Lightning","cost":97929,"price_sp":310000,"price_tt":297000},{"sku":"CBSF-CC20-01-X","name":"Combo củ GaN + dây SF/SX · Xanh · 20W · dây dù · Type C","cost":97397,"price_sp":330000,"price_tt":288000},{"sku":"CBSX-CL20-01-X","name":"Combo củ GaN + dây SF/SX · Xanh · 20W · dây silicon · Lightning","cost":98074,"price_sp":330000,"price_tt":288000},{"sku":"CBSX-CC20-01-X","name":"Combo củ GaN + dây SF/SX · Xanh · 20W · dây silicon · Type C","cost":99621,"price_sp":289000,"price_tt":""},{"sku":"CBSF-CL30-01-X","name":"Combo củ GaN + dây SF/SX · Xanh · 30W · dây dù · Lightning","cost":119565,"price_sp":330000,"price_tt":""},{"sku":"CBSF-CC30-01-X","name":"Combo củ GaN + dây SF/SX · Xanh · 30W · dây dù · Type C","cost":119033,"price_sp":340000,"price_tt":""},{"sku":"CBSX-CL30-01-X","name":"Combo củ GaN + dây SF/SX · Xanh · 30W · dây silicon · Lightning","cost":119710,"price_sp":330000,"price_tt":315000},{"sku":"CBSX-CC30-01-X","name":"Combo củ GaN + dây SF/SX · Xanh · 30W · dây silicon · Type C","cost":121257,"price_sp":330000,"price_tt":""},{"sku":"CBSF-CL20-01-Đ","name":"Combo củ GaN + dây SF/SX · Đen · 20W · dây dù · Lightning","cost":93560,"price_sp":325100,"price_tt":297000},{"sku":"CBSF-CC20-01-Đ","name":"Combo củ GaN + dây SF/SX · Đen · 20W · dây dù · Type C","cost":91124,"price_sp":330000,"price_tt":""},{"sku":"CBSX-CL20-01-Đ","name":"Combo củ GaN + dây SF/SX · Đen · 20W · dây silicon · Lightning","cost":93622,"price_sp":330000,"price_tt":287100},{"sku":"CBSX-CC20-01-Đ","name":"Combo củ GaN + dây SF/SX · Đen · 20W · dây silicon · Type C","cost":92087,"price_sp":323200,"price_tt":""},{"sku":"CBSF-CL30-01-Đ","name":"Combo củ GaN + dây SF/SX · Đen · 30W · dây dù · Lightning","cost":114786,"price_sp":330000,"price_tt":315000},{"sku":"CBSF-CC30-01-Đ","name":"Combo củ GaN + dây SF/SX · Đen · 30W · dây dù · Type C","cost":112349,"price_sp":330000,"price_tt":""},{"sku":"CBSX-CL30-01-Đ","name":"Combo củ GaN + dây SF/SX · Đen · 30W · dây silicon · Lightning","cost":114848,"price_sp":340000,"price_tt":315000},{"sku":"CBSX-CC30-01-Đ","name":"Combo củ GaN + dây SF/SX · Đen · 30W · dây silicon · Type C","cost":113313,"price_sp":340000,"price_tt":324000},{"sku":"SLM-PSCCL60-01-T","name":"Cáp 2in1 SP 60W · Trắng","cost":62612,"price_sp":190000,"price_tt":175800},{"sku":"SLM-PSCCL60-01-D","name":"Cáp 2in1 SP 60W · Đen","cost":62604,"price_sp":190000,"price_tt":174300},{"sku":"SLM-PSCCL100-01-T","name":"Cáp 2in1 ST 100W · Trắng","cost":81310,"price_sp":274500,"price_tt":""},{"sku":"SLM-PSCCL100-01-Đ","name":"Cáp 2in1 ST 100W · Đen","cost":81591,"price_sp":274500,"price_tt":238500},{"sku":"SLM-PSCL-01","name":"Cáp MFI Lightning · Lightning (iPhone 8–14)","cost":61995,"price_sp":200000,"price_tt":190000},{"sku":"SLM-PSCC100-01-2-T","name":"Cáp Nano EA 100W · Trắng · 2M","cost":29403,"price_sp":151000,"price_tt":""},{"sku":"SLM-PSCC100-01-1-D","name":"Cáp Nano EA 100W · Đen · 1M","cost":23643,"price_sp":151000,"price_tt":""},{"sku":"SLM-PSCC100-01-2-D","name":"Cáp Nano EA 100W · Đen · 2M","cost":29397,"price_sp":151000,"price_tt":""},{"sku":"SLM-CL2D-SF1M-BL","name":"Cáp SF dù · Combo 2 dây · Xanh · Lightning 1M","cost":52616,"price_sp":260000,"price_tt":""},{"sku":"SLM-CL2D-SF1M-B","name":"Cáp SF dù · Combo 2 dây · Đen · Lightning 1M","cost":52306,"price_sp":260000,"price_tt":""},{"sku":"SLM-PSCL-03-1-T","name":"Cáp SF dù · Trắng · Lightning 1M","cost":26261,"price_sp":127100,"price_tt":137300},{"sku":"SLM-PSCC60-03-1-T","name":"Cáp SF dù · Trắng · Type C 2M","cost":27732,"price_sp":125000,"price_tt":131900},{"sku":"SLM-PSCL-03-1-TM","name":"Cáp SF dù · Tím · Lightning 1M","cost":26558,"price_sp":118219,"price_tt":137800},{"sku":"SLM-CL-CC6003-1PU","name":"Cáp SF dù · Tím · Type C 1M","cost":25739,"price_sp":130000,"price_tt":""},{"sku":"SLM-PSCC60-03-1-TM","name":"Cáp SF dù · Tím · Type C 2M","cost":28625,"price_sp":125000,"price_tt":""},{"sku":"SLM-PSCL-03-1-X","name":"Cáp SF dù · Xanh · Lightning 1M","cost":26308,"price_sp":122100,"price_tt":137800},{"sku":"SLM-CL-CC6003-1BL","name":"Cáp SF dù · Xanh · Type C 1M","cost":25776,"price_sp":130000,"price_tt":""},{"sku":"SLM-PSCC60-03-1-X","name":"Cáp SF dù · Xanh · Type C 2M","cost":28641,"price_sp":125000,"price_tt":133100},{"sku":"SLM-PSCL-03-1-D","name":"Cáp SF dù · Đen · Lightning 1M","cost":26153,"price_sp":118219,"price_tt":137800},{"sku":"SLM-PSCC60-03-1-D","name":"Cáp SF dù · Đen · Type C 2M","cost":23717,"price_sp":125000,"price_tt":137800},{"sku":"SLM-PSCL-06-C","name":"Cáp SK 65W dù · Cam · Lightning","cost":22575,"price_sp":93400,"price_tt":""},{"sku":"SLM-PSCC65-06-C","name":"Cáp SK 65W dù · Cam · Type C","cost":17382,"price_sp":100000,"price_tt":124600},{"sku":"SLM-PSCL-06-T","name":"Cáp SK 65W dù · Trắng · Lightning","cost":20503,"price_sp":160000,"price_tt":""},{"sku":"SLM-PSCC65-06-T","name":"Cáp SK 65W dù · Trắng · Type C","cost":16720,"price_sp":100000,"price_tt":112500},{"sku":"SLM-PSCL-06-Đ","name":"Cáp SK 65W dù · Đen · Lightning","cost":21236,"price_sp":100000,"price_tt":112500},{"sku":"SLM-PSCC65-06-Đ","name":"Cáp SK 65W dù · Đen · Type C","cost":16720,"price_sp":100000,"price_tt":""},{"sku":"SLM-PSCC100-02-1-D","name":"Cáp SV 100W · Đen","cost":41842,"price_sp":180000,"price_tt":""},{"sku":"SLM-CL-CL02-1W","name":"Cáp SX silicon · Trắng · Lightning 1M","cost":26405,"price_sp":140000,"price_tt":""},{"sku":"SLM-CL-CC6002-2W","name":"Cáp SX silicon · Trắng · Type C 2M","cost":31866,"price_sp":140000,"price_tt":""},{"sku":"SLM-CL-CC6002-2PU","name":"Cáp SX silicon · Tím · Type C 2M","cost":31572,"price_sp":140000,"price_tt":""},{"sku":"SLM-PSCL-02-1-X","name":"Cáp SX silicon · Xanh · Lightning","cost":26453,"price_sp":"","price_tt":128200},{"sku":"SLM-CL-CL02-1BL","name":"Cáp SX silicon · Xanh · Lightning 1M","cost":26453,"price_sp":140000,"price_tt":""},{"sku":"SLM-CL-CC6002-2BL","name":"Cáp SX silicon · Xanh · Type C 2M","cost":31793,"price_sp":140000,"price_tt":""},{"sku":"SLM-PSCL-02-1-D","name":"Cáp SX silicon · Đen · Lightning","cost":26215,"price_sp":"","price_tt":128200},{"sku":"SLM-CL-CL02-1B","name":"Cáp SX silicon · Đen · Lightning 1M","cost":26215,"price_sp":140000,"price_tt":""},{"sku":"SLM-CL-CC6002-2B","name":"Cáp SX silicon · Đen · Type C 2M","cost":31912,"price_sp":140000,"price_tt":""},{"sku":"SLM-PSCC60-05-T","name":"Cáp nam châm SR 60W · C to C · Trắng","cost":45961,"price_sp":180000,"price_tt":""},{"sku":"SLM-PSCC60-05-D","name":"Cáp nam châm SR 60W · C to C · Đen","cost":45962,"price_sp":180000,"price_tt":""},{"sku":"SLM-PSCL-05-T","name":"Cáp nam châm SR 60W · C to L · Trắng","cost":49044,"price_sp":199999,"price_tt":""},{"sku":"SLM-PSCL-05-D","name":"Cáp nam châm SR 60W · C to L · Đen","cost":49043,"price_sp":199999,"price_tt":""},{"sku":"SLM-PD30-06-T","name":"Củ GaNPro 30W GS · Trắng","cost":84742,"price_sp":270000,"price_tt":""},{"sku":"SLM-PD20-02-T","name":"Củ SF GaN 20W/30W · Trắng · 20W","cost":67578,"price_sp":210000,"price_tt":198000},{"sku":"SLM-PD30-02-T","name":"Củ SF GaN 20W/30W · Trắng · 30W","cost":84695,"price_sp":230000,"price_tt":216000},{"sku":"SLM-PD30-02-Đ","name":"Củ SF GaN 20W/30W · Đen · 30W","cost":88632,"price_sp":230000,"price_tt":216000},{"sku":"SLM-PD60-01-C","name":"Củ SK GaN 60W · Cam","cost":113972,"price_sp":300000,"price_tt":288000},{"sku":"SLM-PD60-01-T","name":"Củ SK GaN 60W · Trắng","cost":112958,"price_sp":311750,"price_tt":285600},{"sku":"SLM-PD20-01-TM","name":"Củ SX GaN 20W/30W · Tím · 20W","cost":71621,"price_sp":210000,"price_tt":""},{"sku":"SLM-PD20-01-X","name":"Củ SX GaN 20W/30W · Xanh · 20W","cost":71621,"price_sp":210000,"price_tt":""},{"sku":"SLM-PD30-01-X","name":"Củ SX GaN 20W/30W · Xanh · 30W","cost":93257,"price_sp":230000,"price_tt":""},{"sku":"SLM-TGAR-14prm15pls16pls","name":"Kính Wekim chống chói · 14 Pro Max/15 Plus/16 Plus","cost":56691,"price_sp":179000,"price_tt":""},{"sku":"SLM-TGAR-15prm","name":"Kính Wekim chống chói · 15 Pro Max","cost":56691,"price_sp":179000,"price_tt":""},{"sku":"SLM-TGAR-17prm","name":"Kính Wekim chống chói · 17 Pro Max","cost":56691,"price_sp":179000,"price_tt":""},{"sku":"SLM-TGPS-14prm15pls16pls","name":"Kính Wekim chống nhìn trộm · 14 Pro Max/15 Plus/16 Plus","cost":45051,"price_sp":150000,"price_tt":""},{"sku":"SLM-TGPS-16prm","name":"Kính Wekim chống nhìn trộm · 16 Pro Max","cost":45051,"price_sp":150000,"price_tt":""},{"sku":"SLM-TGPS-17prm","name":"Kính Wekim chống nhìn trộm · 17 Pro Max","cost":45051,"price_sp":150000,"price_tt":""},{"sku":"SLMTKTD-12PRM","name":"Kính có khay dán · iPhone 12 Pro Max","cost":23806,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-1212PRO","name":"Kính có khay dán · iPhone 12/12 Pro","cost":23806,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-14PL13PRO","name":"Kính có khay dán · iPhone 14 Plus/13 Pro Max","cost":23806,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-141313PRO","name":"Kính có khay dán · iPhone 14/13/13 Pro","cost":23806,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-15PL14PRO16PL","name":"Kính có khay dán · iPhone 15 Plus/14 Pro Max/16 Plus","cost":23806,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-15PRO","name":"Kính có khay dán · iPhone 15 Pro","cost":23806,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-15PRM","name":"Kính có khay dán · iPhone 15 Pro Max","cost":23806,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-1514PRO16","name":"Kính có khay dán · iPhone 15/14 Pro/16","cost":23806,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-16PRM","name":"Kính có khay dán · iPhone 16 Pro Max","cost":23806,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-16PRO17","name":"Kính có khay dán · iPhone 16 Pro/17","cost":23806,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-17PRO","name":"Kính có khay dán · iPhone 17 Pro","cost":24973,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-17PRM","name":"Kính có khay dán · iPhone 17 Pro Max","cost":24973,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-XXS11PRO","name":"Kính có khay dán · iPhone X/XS/11 Pro","cost":23806,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-XR11","name":"Kính có khay dán · iPhone XR/11","cost":23806,"price_sp":94000,"price_tt":""},{"sku":"SLMTKTD-XSM11PRM","name":"Kính có khay dán · iPhone XS Max/11 Pro Max","cost":23806,"price_sp":94000,"price_tt":""},{"sku":"SLMKV-14PL13PRO","name":"Kính full màn 3D · iPhone 14 Plus/13 Pro Max","cost":28085,"price_sp":100000,"price_tt":""},{"sku":"SLMKV-141313PRO","name":"Kính full màn 3D · iPhone 14/13/13 Pro","cost":28085,"price_sp":100000,"price_tt":""},{"sku":"SLMKV-15PL14PRO16PL","name":"Kính full màn 3D · iPhone 15 Plus/14 Pro Max/16 Plus","cost":28085,"price_sp":100000,"price_tt":""},{"sku":"SLMKV-15PRO","name":"Kính full màn 3D · iPhone 15 Pro","cost":28085,"price_sp":100000,"price_tt":""},{"sku":"SLMKV-15PRM","name":"Kính full màn 3D · iPhone 15 Pro Max","cost":28085,"price_sp":100000,"price_tt":85500},{"sku":"SLMKV-16PRM","name":"Kính full màn 3D · iPhone 16 Pro Max","cost":28085,"price_sp":100000,"price_tt":""},{"sku":"SLMKV-16PRO17","name":"Kính full màn 3D · iPhone 16 Pro/17","cost":28085,"price_sp":100000,"price_tt":""},{"sku":"SLMKV-17PRM","name":"Kính full màn 3D · iPhone 17 Pro Max","cost":29252,"price_sp":100000,"price_tt":""},{"sku":"SLM-HF-CF01-C","name":"Quạt Ice Fan Plus01SE · Cam","cost":140000,"price_sp":369000,"price_tt":""},{"sku":"SLM-HF-CF01-H","name":"Quạt Ice Fan Plus01SE · Hồng","cost":140000,"price_sp":369000,"price_tt":""},{"sku":"SLM-HF-CFP02-Đ","name":"Quạt Ice Fan Pro02SE · Đen","cost":214575,"price_sp":479000,"price_tt":""},{"sku":"SLM-HF-CF03-H","name":"Quạt Plus03SE · Hồng","cost":145188,"price_sp":"","price_tt":399000},{"sku":"SLM-PB10-01-T","name":"Sạc dự phòng AirFan Pro 10000 · Trắng","cost":251389,"price_sp":549000,"price_tt":518800},{"sku":"SLM-PB10-01-X","name":"Sạc dự phòng AirFan Pro 10000 · Xanh dương","cost":247149,"price_sp":549000,"price_tt":516800},{"sku":"SLM-PB10-01-XL","name":"Sạc dự phòng AirFan Pro 10000 · Xanh lá","cost":229188,"price_sp":549000,"price_tt":516600},{"sku":"SLM-PB10-01-Đ","name":"Sạc dự phòng AirFan Pro 10000 · Đen","cost":252517,"price_sp":549000,"price_tt":528200},{"sku":"SLM-PB10-04-T","name":"Sạc dự phòng GoPower · Trắng · 10.000mAh","cost":129280,"price_sp":"","price_tt":323200},{"sku":"SLM-PB20-04-T","name":"Sạc dự phòng GoPower · Trắng · 20.000mAh","cost":172569,"price_sp":500000,"price_tt":484500},{"sku":"SLM-PB20-04-Đ","name":"Sạc dự phòng GoPower · Đen · 20.000mAh","cost":173560,"price_sp":500000,"price_tt":""},{"sku":"SLM-PB10-02-C","name":"Sạc dự phòng Lensmate 10000 · Cam","cost":243139,"price_sp":629000,"price_tt":597500},{"sku":"SLM-PB10-02-T","name":"Sạc dự phòng Lensmate 10000 · Trắng","cost":239427,"price_sp":629000,"price_tt":594300},{"sku":"SLM-PB10-02-TM","name":"Sạc dự phòng Lensmate 10000 · Tím","cost":251391,"price_sp":629000,"price_tt":602300},{"sku":"SLM-PB10-02-X","name":"Sạc dự phòng Lensmate 10000 · Xanh","cost":238547,"price_sp":629000,"price_tt":601600},{"sku":"SLM-PB10L-05","name":"Sạc dự phòng XSlim 10000 · Lightning","cost":239955,"price_sp":"","price_tt":593100},{"sku":"SLM-PB10C-05","name":"Sạc dự phòng XSlim 10000 · Type C","cost":240035,"price_sp":"","price_tt":581200},{"sku":"SLM-TWS-SE01-T","name":"Tai nghe AirLumen SE01 · Trắng vàng","cost":183093,"price_sp":500000,"price_tt":""},{"sku":"SLM-TWS-SE01-Đ","name":"Tai nghe AirLumen SE01 · Đen","cost":183093,"price_sp":500000,"price_tt":449100},{"sku":"SLM-EP-EDGAS-V","name":"Tai nghe AirSence · Vàng sa mạc","cost":284934,"price_sp":709000,"price_tt":585000},{"sku":"SLM-EP-EDGAS-Đ","name":"Tai nghe AirSence · Đen navy","cost":284934,"price_sp":709000,"price_tt":""},{"sku":"SLM-GT-HTAG-T","name":"Thẻ định vị Huthur Tag · Trắng","cost":62358,"price_sp":"","price_tt":189000},{"sku":"SLM-CCCA-02","name":"Tẩu sạc ô tô SF 55W","cost":43360,"price_sp":160000,"price_tt":146200}];
+const SAMPLE=SHOP;
+const $=i=>document.getElementById(i);
+const dots=d=>String(d).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const fmt=n=>{if(!isFinite(n))return '–';n=Math.round(n);return (n<0?'-':'')+dots(Math.abs(n))};
+const pct=n=>isFinite(n)?(n*100).toFixed(1).replace('.',',')+'%':'–';
+const shown=(v,k)=>{if(v===''||v==null)return '';const n=num(v);if(isNaN(n))return '';return k==='%'?String(+n.toFixed(2)).replace('.',','):dots(Math.round(n))};
+const num=s=>{if(s===''||s==null)return NaN;if(typeof s==='number')return s;return parseFloat(String(s).replace(/\s|đ|%/g,'').replace(/\./g,'').replace(',','.'))};
+function tidy(e){const el=e.target;if(!el.matches('input[data-k]'))return;const k=el.dataset.k,v=el.value,pos=el.selectionStart??v.length;let out;
+ if(k==='%'){out=v.replace(/\./g,',').replace(/[^\d,]/g,'').replace(/,(?=.*,)/g,'')}
+ else{const d=v.replace(/\D/g,'');out=d?dots(d.replace(/^0+(?=\d)/,'')):''}
+ if(out!==v){const before=v.slice(0,pos).replace(k==='%'?/[^\d,.]/g:/\D/g,'').length;el.value=out;let i=0,c=0;if(k==='%')i=Math.min(before,out.length);else{while(i<out.length&&c<before){if(/\d/.test(out[i]))c++;i++}}try{el.setSelectionRange(i,i)}catch(_){}}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OV=['qc','ln','aff','price'];
+const mig=it=>{if(!it)return it;const o={...it};for(const k of OV)if(k in o){if(!(k+'_tt' in o))o[k+'_tt']=o[k];delete o[k]}return o};
+const load=s=>{if(!s)return;if(s.ver!==VER){s={...s,ver:VER,list:[...SHOP.map(x=>({...x})),...(s.list||[]).filter(x=>!x.sku&&!x.shop&&!/\(ví dụ\)/.test(x.name||''))],sel:0,cur:{...SHOP[0]}}}const P=s.P||{tt:s.p||{}};st={...st,...s,plat:s.plat||'tt',P:{tt:{...DEFS.tt,...(P.tt||{})},sp:{...DEFS.sp,...(P.sp||{})}},list:(s.list||st.list).map(mig),cur:mig(s.cur||st.cur)};delete st.p};
+let st={ver:VER,plat:'tt',P:{tt:{...DEFS.tt},sp:{...DEFS.sp}},list:SAMPLE.map(mig),cur:mig(SAMPLE[0]),sel:0};
+try{load(JSON.parse(localStorage.getItem('ttgia')||'null'))}catch(e){}
+
+function calc(it,pl=st.plat){
+ const p=st.P[pl],o=v=>{const n=num(v);return isNaN(n)?null:n};
+ const qc=(o(it['qc_'+pl])??p.qc)/100,ln=(o(it['ln_'+pl])??p.ln)/100,aff=(o(it['aff_'+pl])??p.aff)/100;
+ const san=(p.hh+p.gd+p.vx+p.gtgt+p.tncn)/100,bh=p.bh/100;
+ const vh=p.don>0?p.vhThang/p.don:0,fix=p.xl+p.sfr+p.ship;
+ const cost=num(it.cost);
+ const chi=cost+vh+fix,trPct=san+aff+bh+qc,all=trPct+ln;
+ const r=p.tron>0?p.tron:1;
+ const gia=all<1?Math.ceil(chi/(1-all)/r)*r:NaN;
+ const hoa=trPct<1?Math.ceil(chi/(1-trPct)/r)*r:NaN;
+ const loi=x=>x*(1-trPct)-chi;
+ const price=num(it['price_'+pl]);
+ return {cost,vh,fix,chi,san,aff,bh,qc,ln,trPct,gia,hoa,loi:loi(gia),price,loiP:isNaN(price)?NaN:loi(price)};
+}
+function save(){try{localStorage.setItem('ttgia',JSON.stringify(st))}catch(e){}window.claude?.hot?.snapshot?.(()=>st)}
+
+function drawPar(){
+ const pl=st.plat;$('par').innerHTML=PAR(pl).map(r=>r.length===1?`<h3>${r[0]}</h3>`:`<label for="p_${r[0]}" style="margin:0;color:inherit">${r[1]} <span style="color:var(--mut)">(${r[2]})</span></label><input id="p_${r[0]}" data-k="${r[2]}" value="${shown(st.P[pl][r[0]],r[2])}" inputmode="${r[2]==='%'?'decimal':'numeric'}">`).join('')+
+ `<div class="tot"><span>Tổng % sàn + affiliate + bảo hành</span><span id="t1"></span></div><div class="tot" style="border:0;margin:0;padding:0"><span>Vận hành + phí cố định / đơn</span><span id="t2"></span></div>`;
+}
+function drawRes(){
+ const P=st.P[st.plat];for(const k of['qc','ln','aff'])$(k).placeholder='mặc định '+shown(P[k],'%')+'%';
+ const c=calc(st.cur);
+ $('t1').textContent=pct(c.san+c.aff+c.bh);$('t2').textContent=fmt(c.vh+c.fix)+' đ';
+ const ok=!isNaN(c.cost);
+ const cls=v=>v<0?'neg':'pos';
+ $('res').innerHTML=ok?`<div class="big"><small>Giá bán đề xuất trên ${NAME[st.plat]}</small><span class="num">${fmt(c.gia)} đ</span></div>
+ <div><small>Lời mỗi đơn ở giá đề xuất</small><span class="num ${cls(c.loi)}">${fmt(c.loi)} đ</span><small>biên ${pct(c.loi/c.gia)}</small></div>
+ <div><small>Giá hòa vốn</small><span class="num">${fmt(c.hoa)} đ</span></div>
+ ${(()=>{const o=st.plat==='tt'?'sp':'tt',d=calc(st.cur,o);return `<div><small>So sánh: đề xuất trên ${NAME[o]}</small><span class="num">${fmt(d.gia)} đ</span><small>lời ${fmt(d.loi)} đ/đơn</small></div>`})()}
+ ${isNaN(c.price)?'':`<div><small>Lời ở giá đang bán ${fmt(c.price)} đ</small><span class="num ${cls(c.loiP)}">${fmt(c.loiP)} đ</span><small>biên ${pct(c.loiP/c.price)}</small></div>`}`
+ :'<div><small>Nhập giá vốn để tính</small></div>';
+ if(!ok||!isFinite(c.gia)){$('bar').innerHTML='';$('leg').innerHTML=c.ln+c.trPct>=1&&ok?'<span class="neg">Tổng % đã vượt 100%, không ra được giá.</span>':'';return}
+ const g=c.gia,parts=[['Giá vốn',c.cost,'var(--bar1)'],['Phí sàn + thuế',g*c.san,'#7d8bb5'],['Affiliate',g*c.aff,'#a77de0'],['Quảng cáo',g*c.qc,'#f2b705'],['Bảo hành',g*c.bh,'#b98b5e'],['Vận hành + phí/đơn',c.vh+c.fix,'#9aa3b5'],['Lời',c.loi,'#18a957']];
+ $('bar').innerHTML=parts.map(x=>`<span title="${x[0]}" style="width:${Math.max(0,x[1]/g*100)}%;background:${x[2]}"></span>`).join('');
+ $('leg').innerHTML=parts.map(x=>`<div><i style="background:${x[2]}"></i><span>${x[0]}</span><b>${fmt(x[1])} đ · ${pct(x[1]/g)}</b></div>`).join('');
+}
+function drawList(){
+ const q=($('q').value||'').toLowerCase().trim();$('tb').innerHTML=st.list.map((it,i)=>{if(q&&!((it.name||'')+' '+(it.sku||'')).toLowerCase().includes(q))return '';const t=calc(it,'tt'),c=calc(it,'sp'),ng=v=>v<0?'neg':'',pv=(x,v)=>isNaN(x.price)?'':v;return `<tr data-i="${i}" class="${i===st.sel?'sel':''}"><td>${esc(it.name||'(chưa đặt tên)')}${it.sku?`<br><small style="color:var(--mut)">${esc(it.sku)}</small>`:''}</td><td>${fmt(t.cost)}</td><td>${pv(t,fmt(t.price))}</td><td class="${ng(t.loiP)}">${pv(t,fmt(t.loiP))}</td><td><b>${fmt(t.gia)}</b></td><td>${pv(c,fmt(c.price))}</td><td class="${ng(c.loiP)}">${pv(c,fmt(c.loiP))}</td><td><b>${fmt(c.gia)}</b></td><td><button class="x" data-del="${i}" aria-label="Xóa ${esc(it.name)}">×</button></td></tr>`}).join('');
+}
+const fk=k=>OV.includes(k)?k+'_'+st.plat:k;
+function fillForm(){for(const k of['name','sku','cost','qc','ln','aff','price']){const el=$(k);el.value=el.dataset.k?shown(st.cur[fk(k)],el.dataset.k):(st.cur[k]??'')}}
+function setPlat(pl){st.plat=pl;document.body.classList.toggle('sp',pl==='sp');for(const x of['tt','sp']){$('tab_'+x).setAttribute('aria-selected',x===pl);$('n_'+x).hidden=x!==pl}$('h_par').textContent='Thông số phí '+NAME[pl];$('l_price').textContent='Giá đang bán trên '+NAME[pl]+' (đ)';drawPar();fillForm();all()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-plat]');if(b)setPlat(b.dataset.plat)});
+function all(){drawRes();drawList();save()}
+let toastT;function toast(s){$('toast').textContent=s;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',2500)}
+
+addEventListener('input',tidy,true);
+$('q').addEventListener('input',drawList);
+$('reload').addEventListener('click',()=>{const own=st.list.filter(x=>!x.sku&&!x.shop);st.list=[...SHOP.map(x=>({...x})),...own];st.sel=0;st.cur={...st.list[0]};fillForm();all();toast('Đã nạp lại '+SHOP.length+' sản phẩm của shop')});
+$('f').addEventListener('input',e=>{st.cur[fk(e.target.id)]=e.target.value;all()});
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('par').addEventListener('input',e=>{const k=e.target.id.slice(2),v=num(e.target.value);st.P[st.plat][k]=isNaN(v)?0:v;all()});
+$('save').addEventListener('click',()=>{if(isNaN(num(st.cur.cost))){toast('Chưa có giá vốn');return}if(st.sel!=null&&st.list[st.sel])st.list[st.sel]={...st.cur};else{st.list.push({...st.cur});st.sel=st.list.length-1}toast('Đã lưu');all()});
+$('new').addEventListener('click',()=>{st.cur={name:'',sku:'',cost:''};st.sel=null;fillForm();all();$('name').focus()});
+$('tb').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){const i=+d.dataset.del;st.list.splice(i,1);if(st.sel===i)st.sel=null;else if(st.sel>i)st.sel--;all();return}const tr=e.target.closest('tr');if(!tr)return;st.sel=+tr.dataset.i;st.cur={...st.list[st.sel]};fillForm();all()});
+$('reset').addEventListener('click',()=>{st.P[st.plat]={...DEFS[st.plat]};drawPar();all();toast('Đã về mặc định '+NAME[st.plat])});
+$('copy').addEventListener('click',async()=>{const txt=[COLS.map(x=>x[0]).join('\t'),...st.list.map(it=>rowVals(it).map((v,j)=>cellTxt(v,COLS[j][2])).join('\t'))].join('\n');try{await navigator.clipboard.writeText(txt);toast('Đã copy, dán vào Google Sheet')}catch(e){toast('Trình duyệt chặn copy')}});
+const COLS=[['Sản phẩm',(it)=>it.name||'','t'],['SKU',it=>it.sku||'','t'],['Giá vốn (đ)',(it,t)=>t.cost],
+ ['TikTok đang bán (đ)',(it,t)=>t.price],['Lời TikTok ở giá đang bán (đ)',(it,t)=>t.loiP],['Biên TikTok đang bán',(it,t)=>t.loiP/t.price,'%'],['TikTok đề xuất (đ)',(it,t)=>t.gia],['TikTok hòa vốn (đ)',(it,t)=>t.hoa],
+ ['Shopee đang bán (đ)',(it,t,c)=>c.price],['Lời Shopee ở giá đang bán (đ)',(it,t,c)=>c.loiP],['Biên Shopee đang bán',(it,t,c)=>c.loiP/c.price,'%'],['Shopee đề xuất (đ)',(it,t,c)=>c.gia],['Shopee hòa vốn (đ)',(it,t,c)=>c.hoa]];
+const rowVals=it=>{const t=calc(it,'tt'),c=calc(it,'sp');return COLS.map(x=>x[1](it,t,c))};
+const cellTxt=(v,k)=>k==='t'?v:(isFinite(v)?(k==='%'?pct(v):fmt(v)):'');
+function loadXLSX(){return window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>ok(window.XLSX);sc.onerror=no;document.head.appendChild(sc)})}
+const inClaude=!!window.claude?.use;let dl=null;
+if(inClaude)window.claude.use('downloads').then(d=>{dl=d;if(d)$('xlsx').hidden=false}).catch(()=>{});
+else{$('xlsx').hidden=false;dl={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}}}
+function today(){const d=new Date();return [d.getDate(),d.getMonth()+1,d.getFullYear()].map(x=>String(x).padStart(2,'0')).join('-')}
+$('xlsx').addEventListener('click',async()=>{if(!dl)return;const b=$('xlsx');b.disabled=true;b.textContent='Đang tạo file...';
+ try{const X=await loadXLSX();const wb=X.utils.book_new();const N=v=>isFinite(v)?Math.round(v):null,Pc=v=>isFinite(v)?v:null;
+  const head=COLS.map(x=>x[0]);const rows=st.list.map(it=>rowVals(it).map((v,j)=>COLS[j][2]==='t'?v:(isFinite(v)?(COLS[j][2]==='%'?v:Math.round(v)):null)));
+  const ws=X.utils.aoa_to_sheet([head,...rows]);
+  for(let r=1;r<=rows.length;r++)for(let col=2;col<head.length;col++){const a=X.utils.encode_cell({r,c:col});if(ws[a])ws[a].z=COLS[col][2]==='%'?'0.0%':'#,##0'}
+  ws['!cols']=[{wch:44},{wch:22},...head.slice(2).map(()=>({wch:15}))];ws['!freeze']={xSplit:1,ySplit:1};X.utils.book_append_sheet(wb,ws,'Danh sách giá');
+  for(const pl of['tt','sp']){const aoa=[['Thông số','Giá trị','Đơn vị']];for(const r of PAR(pl)){if(r.length===1){aoa.push([r[0]]);continue}const v=st.P[pl][r[0]];aoa.push([r[1],r[2]==='%'?v/100:v,r[2]])}
+   const w=X.utils.aoa_to_sheet(aoa);aoa.forEach((r,i)=>{if(i&&r.length===3){const a='B'+(i+1);if(w[a])w[a].z=r[2]==='%'?'0.0%':'#,##0'}});w['!cols']=[{wch:40},{wch:14},{wch:8}];X.utils.book_append_sheet(wb,w,'Thông số '+NAME[pl])}
+  const out=X.write(wb,{bookType:'xlsx',type:'array'});
+  await dl.save({filename:'Gia_ban_TikTok_Shopee_'+today()+'.xlsx',data:new Blob([out])});toast('Đã lưu file Excel')}
+ catch(e){const c=e&&e.code;toast(c==='declined'?'Đã hủy lưu file':c==='host_unavailable'?'App này không lưu file được, mở trên máy tính nhé':'Không tạo được file Excel')}
+ finally{b.disabled=false;b.textContent='Xuất file Excel'}});
+addEventListener('claude:export',e=>e.detail.setRows('#list',st.list.map(it=>{const v=rowVals(it),o={};COLS.forEach((x,j)=>o[x[0]]=cellTxt(v[j],x[2]));return o})));
+
+const start=d=>{if(d&&(d.P||d.p))load(d);setPlat(st.plat)};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
